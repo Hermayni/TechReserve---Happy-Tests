@@ -2,9 +2,12 @@ import { test, expect, type Page } from '@playwright/test';
 
 test.use({
   viewport: {
+    width: 1520,
     height: 800,
-    width: 1520
-  }
+  },
+  launchOptions: {
+    slowMo: 700,
+  },
 });
 
 test('Add randomized venue', async ({ page }: { page: Page }) => {
@@ -67,7 +70,7 @@ test('Add randomized venue', async ({ page }: { page: Page }) => {
   const date = new Date();
   date.setDate(date.getDate() + 1 + Math.floor(Math.random() * 60));
 
-  const availabilityDate = date.toISOString().split('T')[0];
+  const reservationAvailabilityStartDate = date.toISOString().split('T')[0];
 
   const generatedLocation = `${building}, ${floor}`;
 
@@ -76,7 +79,7 @@ test('Add randomized venue', async ({ page }: { page: Page }) => {
     floor,
     generatedLocation,
     capacity,
-    availabilityDate
+    reservationAvailabilityStartDate
   });
 
   await page.goto('https://techreserve.farahkenawy.codes/');
@@ -102,7 +105,7 @@ test('Add randomized venue', async ({ page }: { page: Page }) => {
     name: 'Venue Name *'
   }).fill(generatedVenueName);
 
-  await page.getByLabel(/Floor/i).selectOption({
+  await page.getByLabel('Floor *').selectOption({
     label: floor
   });
 
@@ -115,8 +118,16 @@ test('Add randomized venue', async ({ page }: { page: Page }) => {
   }).fill(String(capacity));
 
   await page.getByRole('textbox', {
-    name: 'Availability Date *'
-  }).fill(availabilityDate);
+    name: 'Reservation Availability Start Date *'
+  }).fill(reservationAvailabilityStartDate);
+
+  await page.getByLabel('Operational Status *').selectOption({
+    label: 'Active'
+  });
+
+  await page.getByLabel('Room Availability *').selectOption({
+    label: 'Available'
+  });
 
 
   await page.getByRole('button', {

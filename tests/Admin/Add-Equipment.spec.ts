@@ -1,11 +1,13 @@
-import { test, expect, Page } from '@playwright/test';
-import path from 'path';
+import { test, expect, type Page } from '@playwright/test';
 
 test.use({
   viewport: {
+    width: 1520,
     height: 800,
-    width: 1520
-  }
+  },
+  launchOptions: {
+    slowMo: 700,
+  },
 });
 
 test('Add randomized equipment', async ({ page }: { page: Page }) => {
@@ -50,18 +52,13 @@ test('Add randomized equipment', async ({ page }: { page: Page }) => {
   const uniqueCode = `${Date.now().toString().slice(-5)}${randomDigits(2)}`;
   const generatedEquipmentName = `${equipmentName} ${uniqueCode}`;
 
-  const barcode = `${Date.now().toString().slice(-10)}${randomDigits(2)}`;
-  const assetId = `F${randomDigits(3)}-${randomDigits(3)}-${randomDigits(3)}`;
-
   const description =
     `${generatedEquipmentName} is a ${brand} equipment item added automatically ` +
     `for Playwright testing. It is available for campus events, reservations, and facility operations.`;
 
   console.log('Generated Equipment Details:', {
     generatedEquipmentName,
-    brand,
-    barcode,
-    assetId
+    brand
   });
 
   await page.goto('https://techreserve.farahkenawy.codes/');
@@ -109,20 +106,25 @@ await page.getByRole('button', {name: 'Equipment', exact: true}).click();
 
   console.log(`Selected category: ${selectedCategory.text}`);
 
+  const qrCodeField = page.getByLabel(/QR Code|Barcode/i);
+  const assetIdField = page.getByLabel(/Asset ID/i);
+
+  await expect(qrCodeField).toHaveValue(/^\d{2}(\d{3}|#{3})$/);
+  await expect(assetIdField).toHaveValue(/^F\d{3}-\d{3}-(\d{3}|#{3})$/);
+
+  const generatedQrCode = await qrCodeField.inputValue();
+  const generatedAssetId = await assetIdField.inputValue();
+
+  console.log('Automatically generated equipment identifiers:', {
+    generatedQrCode,
+    generatedAssetId
+  });
+
   await page.getByRole('textbox', { name: 'Equipment Brand *' })
     .fill(brand);
 
   await page.getByRole('textbox', { name: 'Description *' })
     .fill(description);
-
-  await page.getByRole('textbox', {
-    name: /Barcode \* Unique barcode for/i
-  }).fill(barcode);
-
-  await page.getByRole('textbox', {
-    name: /Asset ID \* Use the format/i
-  }).fill(assetId);
-
 
   await page.locator('footer').getByRole('button', {
     name: 'Add Equipment'
