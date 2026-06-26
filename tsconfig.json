@@ -11,6 +11,6 @@
     "strict": true,
     "types": ["node", "@playwright/test"]
   },
-  "include": ["tests/**/*.ts", "playwright.config.js", "*.ts"],
-  "exclude": ["node_modules", "test-results", "playwright-report", "temp*"]
+  "include": ["tests/**/*.ts", "playwright.config.js"],
+  "exclude": ["node_modules", "test-results", "playwright-report", "scripts"]
 }
