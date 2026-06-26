@@ -1,0 +1,26 @@
+const { chromium } = require('playwright');
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  await page.goto('https://techreserve.farahkenawy.codes/clerk-login');
+  await page.click('text=Sign up');
+  await page.fill('input[name="First Name"]', 'Test');
+  await page.fill('input[name="Last Name"]', 'Test');
+  await page.fill('input[name="ID Number"]', '200011111');
+  const department = page.locator('select#department');
+  console.log('department visible', await department.isVisible());
+  await department.selectOption({ label: 'Civil Engineering' });
+  await page.fill('input[name="Institutional Email Address"]', 'prdelossantos+9999@fit.edu.ph');
+  await page.fill('input[name="Password"]', 'Paricce123');
+  await page.fill('input[name="Confirm Password"]', 'Paricce123');
+  const chooseFile = page.locator('text=Choose File');
+  console.log('choose file visible', await chooseFile.count());
+  await page.click('text=I confirm that the');
+  await page.click('text=Create account');
+  await page.waitForTimeout(8000);
+  console.log('url', page.url());
+  const content = await page.content();
+  console.log('title', await page.title());
+  console.log('body snippet:', content.slice(0, 3000).replace(/\n/g, ' '));
+  await browser.close();
+})();

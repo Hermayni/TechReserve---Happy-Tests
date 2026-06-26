@@ -1,0 +1,24 @@
+const { chromium } = require('playwright');
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  await page.goto('https://techreserve.farahkenawy.codes/clerk-login');
+  await page.getByRole('textbox', { name: 'Email address' }).fill('prdelossantos@fit.edu.ph');
+  await page.getByRole('textbox', { name: 'Password Show password' }).fill('Paricce123');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForTimeout(2000);
+  await page.getByRole('button', { name: 'New Reservation' }).click();
+  await page.waitForTimeout(2000);
+  await page.getByLabel('Reservation Type *').selectOption('Venue');
+  await page.getByLabel('Purpose *').selectOption('Student Organization Event - Academic');
+  await page.getByRole('button', { name: 'Next: Select Venue / Equipment' }).click();
+  await page.waitForTimeout(2000);
+  const pageContent = await page.content();
+  const buttons = await page.locator('button').allTextContents();
+  const labels = await page.locator('label').allTextContents();
+  const selects = await page.locator('select').allTextContents();
+  console.log('buttons', buttons);
+  console.log('labels', labels);
+  console.log('selects', selects);
+  await browser.close();
+})();

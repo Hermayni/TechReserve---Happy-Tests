@@ -1,0 +1,28 @@
+const { chromium } = require('playwright');
+const path = require('path');
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  await page.goto('https://techreserve.farahkenawy.codes/clerk-login');
+  await page.click('text=Sign up');
+  await page.waitForTimeout(2000);
+  await page.fill('#firstName', 'Test');
+  await page.fill('#lastName', 'Test');
+  await page.fill('#idNumber', '200011111');
+  const department = page.locator('select#department');
+  console.log('department visible', await department.isVisible());
+  await department.selectOption({ label: 'Civil Engineering' });
+  await page.fill('#fitEmailAddress', 'prdelossantos+9999@fit.edu.ph');
+  await page.fill('#password', 'Paricce123');
+  await page.fill('#confirmPassword', 'Paricce123');
+  const filePath = path.resolve(__dirname, 'Borrower', '[DONE]-DaTams-Appendix D Community Research.pdf');
+  await page.setInputFiles('input#studentSupportingFile', filePath);
+  await page.check('input[type=checkbox]');
+  await page.click('text=Create account');
+  await page.waitForTimeout(10000);
+  console.log('url', page.url());
+  console.log('title', await page.title());
+  const html = await page.content();
+  console.log('body snippet:', html.slice(0, 3000).replace(/\n/g, ' '));
+  await browser.close();
+})();

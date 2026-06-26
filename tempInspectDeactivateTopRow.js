@@ -1,0 +1,28 @@
+const { chromium } = require('@playwright/test');
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage();
+  await page.goto('https://techreserve.farahkenawy.codes/');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('textbox', { name: 'Email address' }).fill('smmojica@fit.edu.ph');
+  await page.getByRole('textbox', { name: 'Password Show password' }).fill('Mojica17!');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.getByRole('link', { name: 'Manage Accounts' }).click();
+  await page.getByRole('button', { name: /^User/ }).click();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(1000);
+  const firstRowTextBefore = await page.locator('tbody tr').first().innerText();
+  console.log('BEFORE first row:', firstRowTextBefore.replace(/\s+/g,' '));
+  const nice = await page.locator('tbody tr').first().locator('button[aria-label="Deactivate account"]');
+  console.log('button visible', await nice.isVisible(), 'enabled', await nice.isEnabled());
+  await nice.click();
+  await page.waitForTimeout(500);
+  await page.getByRole('textbox', { name: 'Type your admin email' }).fill('smmojica@fit.edu.ph');
+  await page.getByRole('button', { name: 'Deactivate Account', exact: true }).click();
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(2000);
+  const rowsAfter = await page.$$eval('tbody tr', trs => trs.map(tr => Array.from(tr.querySelectorAll('td')).map(td => td.innerText.trim().replace(/\s+/g,' '))));
+  console.log('AFTER rows:');
+  console.log(JSON.stringify(rowsAfter.slice(0,6), null, 2));
+  await browser.close();
+})();
